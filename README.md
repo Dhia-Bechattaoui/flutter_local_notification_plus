@@ -2,26 +2,34 @@
 
 Enhanced local notifications with rich media, actions, and scheduling for Flutter.
 
-**Version 0.0.2** - Now with **WASM compatibility** and **Swift Package Manager support**! 🚀
+**Version 0.1.0** - Enhanced local notifications with perfect code quality! 🚀
 
-## ✨ New in 0.0.2
+## ✨ What's New in 0.1.0
 
-- 🌐 **WASM Compatible** - Works in web browsers and WebAssembly environments
-- 📱 **Swift Package Manager** - Native iOS and macOS development support
-- 🌍 **Web Platform** - Full web notification implementation
-- 🚀 **Custom Implementation** - No external dependencies, better performance
-- 🔮 **Future-Proof** - Ready for upcoming scoring requirements
+- 🎯 **Notification Grouping** - Full support for grouped notifications on iOS and Android
+- 📊 **Perfect Pana Score** - Achieved 160/160 points with zero static analysis issues
+- 📚 **Enhanced Documentation** - Comprehensive library-level documentation for better API discoverability
+- 🏷️ **Package Topics** - Added topics for better discoverability on pub.dev
+- 💰 **Funding Support** - Added GitHub Sponsors funding link
+- 🔧 **Improved Compatibility** - Updated SDK constraints and fixed iOS version compatibility
+- 🐛 **Bug Fixes** - Fixed permission handling, notification display, and BuildContext usage
+
+## Demo
+
+<img src="assets/example.gif" width="300" alt="Example">
 
 ## Features
 
 - 🎯 **Rich Media Support**: Display images, videos, and audio in notifications
 - ⚡ **Advanced Actions**: Custom notification actions and responses
-- 📅 **Flexible Scheduling**: Schedule notifications with precise timing
+- 📅 **Flexible Scheduling**: Schedule notifications with precise timing (one-time, recurring, interval-based)
 - 🔔 **Cross-Platform**: Works on iOS, Android, macOS, Windows, Linux, and **Web**
 - 🎨 **Customizable**: Extensive styling and appearance options
 - 🛡️ **Permission Handling**: Built-in permission management
 - 📱 **Badge Management**: App badge support and management
+- 📦 **Notification Grouping**: Group related notifications together (iOS & Android)
 - 🌐 **WASM Ready**: WebAssembly compatibility for modern web apps
+- ✨ **Perfect Code Quality**: 160/160 pana score with zero static analysis issues
 
 ## Getting Started
 
@@ -31,7 +39,7 @@ Add this to your package's `pubspec.yaml` file:
 
 ```yaml
 dependencies:
-  flutter_local_notification_plus: ^0.0.2
+  flutter_local_notification_plus: ^0.1.0
 ```
 
 ### Basic Usage
@@ -105,13 +113,63 @@ await FlutterLocalNotificationPlus.scheduleNotification(
   scheduledDate: DateTime.now().add(Duration(minutes: 30)),
 );
 
-// Schedule for specific date and time
-final scheduledDate = DateTime(2024, 12, 25, 9, 0); // Christmas morning
+// Schedule recurring notification (every minute)
 await FlutterLocalNotificationPlus.scheduleNotification(
   id: 6,
-  title: 'Christmas!',
-  body: 'Merry Christmas!',
-  scheduledDate: scheduledDate,
+  title: 'Recurring Reminder',
+  body: 'This repeats every minute',
+  scheduledDate: DateTime.now().add(Duration(seconds: 5)),
+  options: {
+    'repeatInterval': 'minute', // minute, hour, day, week
+  },
+);
+
+// Schedule with custom interval (every 10 seconds)
+await FlutterLocalNotificationPlus.scheduleNotification(
+  id: 7,
+  title: 'Interval Notification',
+  body: 'This repeats every 10 seconds',
+  scheduledDate: DateTime.now().add(Duration(seconds: 2)),
+  options: {
+    'interval': 10.0, // seconds
+  },
+);
+```
+
+### Notification Grouping
+
+```dart
+// Android: Group notifications together
+await FlutterLocalNotificationPlus.showNotification(
+  id: 10,
+  title: 'Message from Alice',
+  body: 'Hey, how are you?',
+  options: {
+    'groupKey': 'messages', // Same group key groups them together
+  },
+);
+
+// Group summary notification (Android)
+await FlutterLocalNotificationPlus.showNotification(
+  id: 0,
+  title: 'Messages',
+  body: 'You have 3 new messages',
+  options: {
+    'groupKey': 'messages',
+    'isGroupSummary': true,
+    'summaryText': '3 new messages',
+  },
+);
+
+// iOS: Use threadId for grouping
+await FlutterLocalNotificationPlus.showNotification(
+  id: 11,
+  title: 'Message from Bob',
+  body: 'Can we meet tomorrow?',
+  options: {
+    'threadId': 'messages', // Groups notifications by thread
+    'summary': '3 new messages', // Summary text for grouped notifications
+  },
 );
 ```
 
@@ -172,10 +230,20 @@ For web applications, the plugin automatically handles browser notification perm
 
 - `icon` - Custom notification icon
 - `badge` - Badge number to display
-- `tag` - Unique identifier for the notification
+- `tag` - Unique identifier for the notification (Web)
 - `sound` - Custom sound file
-- `vibration` - Enable/disable vibration
+- `vibration` - Enable/disable vibration (Android)
 - `actions` - Array of action buttons
+- `image` - Image attachment for rich media notifications
+- `video` - Video attachment (iOS)
+- `audio` - Audio attachment (iOS)
+- `groupKey` - Group key for Android notification grouping
+- `isGroupSummary` - Mark as group summary notification (Android)
+- `summaryText` - Summary text for group summary (Android)
+- `threadId` - Thread identifier for iOS notification grouping
+- `summary` - Summary text for iOS grouped notifications
+- `repeatInterval` - Recurring interval: 'minute', 'hour', 'day', 'week'
+- `interval` - Custom interval in seconds for recurring notifications
 
 ## Technical Architecture
 

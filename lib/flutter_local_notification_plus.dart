@@ -1,19 +1,25 @@
+/// Enhanced local notifications with rich media, actions, and scheduling for Flutter.
+///
+/// This library provides a comprehensive solution for local notifications with
+/// support for rich media, custom actions, and flexible scheduling across all
+/// supported platforms including Web (WASM compatible).
+library flutter_local_notification_plus;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 /// Enhanced local notifications with rich media, actions, and scheduling for Flutter.
 ///
-/// This package provides a comprehensive solution for local notifications with
+/// This class provides a comprehensive solution for local notifications with
 /// support for rich media, custom actions, and flexible scheduling across all
 /// supported platforms including Web (WASM compatible).
 class FlutterLocalNotificationPlus {
-  static const MethodChannel _channel =
-      MethodChannel('flutter_local_notification_plus');
+  static const MethodChannel _channel = MethodChannel(
+    'flutter_local_notification_plus',
+  );
 
   /// Initialize the notification plugin
-  static Future<bool> initialize({
-    Map<String, dynamic>? options,
-  }) async {
+  static Future<bool> initialize({Map<String, dynamic>? options}) async {
     try {
       if (kIsWeb) {
         // Web implementation using browser APIs
@@ -70,7 +76,13 @@ class FlutterLocalNotificationPlus {
     try {
       if (kIsWeb) {
         await _scheduleNotificationWeb(
-            id, title, body, scheduledDate, payload, options);
+          id,
+          title,
+          body,
+          scheduledDate,
+          payload,
+          options,
+        );
       } else {
         await _channel.invokeMethod('scheduleNotification', {
           'id': id,
@@ -124,9 +136,20 @@ class FlutterLocalNotificationPlus {
       if (kIsWeb) {
         return await _getPendingNotificationsWeb();
       } else {
-        final result = await _channel
-            .invokeMethod<List<dynamic>>('getPendingNotifications');
-        return result?.cast<Map<String, dynamic>>() ?? [];
+        final result = await _channel.invokeMethod<List<dynamic>>(
+          'getPendingNotifications',
+        );
+        if (result == null) return [];
+
+        // Convert Map<Object?, Object?> to Map<String, dynamic>
+        return result.map((item) {
+          final map = item as Map;
+          final converted = <String, dynamic>{};
+          map.forEach((key, value) {
+            converted[key.toString()] = value;
+          });
+          return converted;
+        }).toList();
       }
     } catch (e) {
       if (kDebugMode) {
@@ -142,8 +165,9 @@ class FlutterLocalNotificationPlus {
       if (kIsWeb) {
         return await _areNotificationsEnabledWeb();
       } else {
-        final result =
-            await _channel.invokeMethod<bool>('areNotificationsEnabled');
+        final result = await _channel.invokeMethod<bool>(
+          'areNotificationsEnabled',
+        );
         return result ?? false;
       }
     } catch (e) {
@@ -163,7 +187,10 @@ class FlutterLocalNotificationPlus {
     try {
       if (kIsWeb) {
         return await _requestPermissionsWeb(
-            alert: alert, badge: badge, sound: sound);
+          alert: alert,
+          badge: badge,
+          sound: sound,
+        );
       } else {
         final result = await _channel.invokeMethod<bool>('requestPermissions', {
           'alert': alert,
@@ -177,6 +204,48 @@ class FlutterLocalNotificationPlus {
         print('Failed to request permissions: $e');
       }
       return false;
+    }
+  }
+
+  /// Set badge count (iOS only, Android uses notification number)
+  static Future<void> setBadgeCount(int count) async {
+    try {
+      if (!kIsWeb) {
+        await _channel.invokeMethod('setBadgeCount', {'count': count});
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        print('Failed to set badge count: $e');
+      }
+    }
+  }
+
+  /// Get badge count
+  static Future<int> getBadgeCount() async {
+    try {
+      if (!kIsWeb) {
+        final result = await _channel.invokeMethod<int>('getBadgeCount');
+        return result ?? 0;
+      }
+      return 0;
+    } catch (e) {
+      if (kDebugMode) {
+        print('Failed to get badge count: $e');
+      }
+      return 0;
+    }
+  }
+
+  /// Clear badge
+  static Future<void> clearBadge() async {
+    try {
+      if (!kIsWeb) {
+        await _channel.invokeMethod('clearBadge');
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        print('Failed to clear badge: $e');
+      }
     }
   }
 
@@ -264,7 +333,7 @@ class FlutterLocalNotificationPlus {
   }
 
   static Future<List<Map<String, dynamic>>>
-      _getPendingNotificationsWeb() async {
+  _getPendingNotificationsWeb() async {
     // Web doesn't have a concept of pending notifications
     // Return empty list
     return [];
